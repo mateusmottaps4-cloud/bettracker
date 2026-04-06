@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BetTracker">
+<meta name="theme-color" content="#0a0a0f">
+<title>BetTracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c26;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --accent:#c8f135;--accent2:#8fff6e;
+  --text:#f0f0f0;--text2:#888;--text3:#555;
+  --green:#4ade80;--red:#f87171;--gold:#fbbf24;
+  --radius:16px;--radius-sm:10px;
+}
+html,body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;}
+.app{max-width:520px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.logo-text{font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.logo-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px;}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(200,241,53,0.08);border:1px solid rgba(200,241,53,0.2);color:var(--accent);font-size:11px;font-weight:600;padding:5px 10px;border-radius:100px;font-family:'DM Mono',monospace;}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.month-label{font-size:10px;font-weight:600;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;margin-bottom:8px;}
+.month-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:1.5rem;scrollbar-width:none;}
+.month-scroll::-webkit-scrollbar{display:none;}
+.month-btn{flex-shrink:0;padding:6px 14px;border-radius:100px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.15s;}
+.month-btn:hover{border-color:var(--accent);color:var(--accent);}
+.month-btn.active{background:var(--accent);border-color:var(--accent);color:#0a0a0f;}
+.upload-zone{background:var(--surface);border:1.5px dashed var(--border2);border-radius:var(--radius);padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:1rem;}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--accent);background:rgba(200,241,53,0.04);}
+.upload-icon{width:48px;height:48px;background:var(--surface2);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;border:1px solid var(--border2);}
+.upload-title{font-size:15px;font-weight:700;margin-bottom:4px;}
+.upload-sub{font-size:12px;color:var(--text3);}
+.preview-img{width:100%;max-height:220px;object-fit:contain;border-radius:var(--radius-sm);margin-top:16px;border:1px solid var(--border);}
+.status-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;margin-bottom:1rem;font-family:'DM Mono',monospace;}
+.status-bar.loading{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);color:var(--gold);}
+.status-bar.ok{background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);color:var(--green);}
+.status-bar.err{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);color:var(--red);}
+.spinner{width:12px;height:12px;border:2px solid rgba(251,191,36,0.3);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;animation:slideUp 0.25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.form-section{font-size:10px;font-weight:700;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;margin-bottom:12px;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.field-full{grid-column:1/-1;}
+.field-label{font-size:10px;font-weight:600;letter-spacing:0.06em;color:var(--text3);text-transform:uppercase;margin-bottom:5px;}
+.field-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-family:'Syne',sans-serif;padding:9px 12px;height:38px;outline:none;transition:border-color 0.15s;-webkit-appearance:none;}
+.field-input:focus{border-color:var(--accent);}
+.field-input option{background:var(--surface2);}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.resultado-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.res-btn{padding:9px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.15s;text-transform:uppercase;letter-spacing:0.04em;}
+.res-btn.won{background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.4);color:var(--green);}
+.res-btn.lost{background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.4);color:var(--red);}
+.res-btn.void-on{background:rgba(255,255,255,0.05);border-color:var(--border2);color:var(--text2);}
+.lucro-display{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.lucro-label{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;}
+.lucro-value{font-size:22px;font-weight:800;letter-spacing:-0.02em;font-family:'DM Mono',monospace;}
+.lucro-pos{color:var(--green);}
+.lucro-neg{color:var(--red);}
+.lucro-zero{color:var(--text3);}
+.btn-save{width:100%;background:var(--accent);color:#0a0a0f;border:none;border-radius:var(--radius-sm);padding:14px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Syne',sans-serif;letter-spacing:0.02em;transition:all 0.15s;margin-top:14px;}
+.btn-save:hover{background:var(--accent2);transform:translateY(-1px);}
+.btn-save:active{transform:translateY(0);}
+.btn-save:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+.history-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;animation:slideUp 0.25s ease;}
+.history-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.history-item:last-child{border-bottom:none;padding-bottom:0;}
+.history-item:first-child{padding-top:0;}
+.h-badge{flex-shrink:0;font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px;text-transform:uppercase;letter-spacing:0.05em;font-family:'DM Mono',monospace;}
+.h-won{background:rgba(74,222,128,0.15);color:var(--green);}
+.h-lost{background:rgba(248,113,113,0.15);color:var(--red);}
+.h-void{background:rgba(255,255,255,0.05);color:var(--text3);}
+.h-partida{flex:1;font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.h-lucro{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a10 10 0 0 1 6.32 17.5M12 2a10 10 0 0 0-6.32 17.5"/>
+          <path d="M12 2v20M2 12h20"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">BetTracker</div>
+        <div class="logo-sub">powered by Apps Script</div>
+      </div>
+    </div>
+    <div class="pill"><div class="pill-dot"></div>Sheets</div>
+  </div>
+
+  <div class="month-label">Aba de destino</div>
+  <div class="month-scroll">
+    <button class="month-btn active" onclick="selectMonth(this,'JANEIRO')">Jan</button>
+    <button class="month-btn" onclick="selectMonth(this,'FEVEREIRO')">Fev</button>
+    <button class="month-btn" onclick="selectMonth(this,'MARÇO')">Mar</button>
+    <button class="month-btn" onclick="selectMonth(this,'ABRIL')">Abr</button>
+    <button class="month-btn" onclick="selectMonth(this,'MAIO')">Mai</button>
+    <button class="month-btn" onclick="selectMonth(this,'JUNHO')">Jun</button>
+    <button class="month-btn" onclick="selectMonth(this,'JULHO')">Jul</button>
+    <button class="month-btn" onclick="selectMonth(this,'AGOSTO')">Ago</button>
+    <button class="month-btn" onclick="selectMonth(this,'SETEMBRO')">Set</button>
+    <button class="month-btn" onclick="selectMonth(this,'OUTUBRO')">Out</button>
+    <button class="month-btn" onclick="selectMonth(this,'NOVEMBRO')">Nov</button>
+    <button class="month-btn" onclick="selectMonth(this,'DEZEMBRO')">Dez</button>
+  </div>
+
+  <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+    <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+    <div class="upload-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+      </svg>
+    </div>
+    <div class="upload-title">Soltar print aqui</div>
+    <div class="upload-sub">Betano · Bet365 · Stake · Superbet · qualquer casa</div>
+    <img id="preview" class="preview-img" style="display:none">
+  </div>
+
+  <div id="status-wrap" style="display:none"></div>
+
+  <div class="form-card" id="form-card" style="display:none">
+    <div class="form-section">Dados extraídos</div>
+    <div class="field-grid">
+      <div><div class="field-label">Data</div><input class="field-input" id="f-data" placeholder="dd/mm"></div>
+      <div><div class="field-label">Esporte</div><input class="field-input" id="f-esporte" placeholder="Futebol"></div>
+      <div class="field-full"><div class="field-label">Partida</div><input class="field-input" id="f-partida" placeholder="Time A x Time B"></div>
+      <div class="field-full"><div class="field-label">Tip</div><input class="field-input" id="f-tip" placeholder="Descrição da aposta"></div>
+      <div>
+        <div class="field-label">Categoria</div>
+        <select class="field-input" id="f-cat">
+          <option>Props</option><option>Peixe</option><option>Casebre</option><option>Eu</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Tipster</div>
+        <select class="field-input" id="f-tipster">
+          <option>Mateus</option><option>Pai</option><option>Dudinha</option><option>Xamã</option><option>Marina</option><option>Eu</option>
+        </select>
+      </div>
+      <div><div class="field-label">Casa</div><input class="field-input" id="f-casa" placeholder="Betano"></div>
+      <div><div class="field-label">Conta</div><input class="field-input" id="f-conta" placeholder="Mateus"></div>
+      <div><div class="field-label">Valor (R$)</div><input class="field-input" id="f-valor" type="number" step="0.01" placeholder="0,00" oninput="calcLucro()"></div>
+      <div><div class="field-label">Odds</div><input class="field-input" id="f-odds" type="number" step="0.01" placeholder="0,00" oninput="calcLucro()"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="field-label" style="margin-bottom:8px;">Resultado</div>
+    <div class="resultado-btns">
+      <button class="res-btn" id="rb-won" onclick="setResultado('won')">Won</button>
+      <button class="res-btn" id="rb-lost" onclick="setResultado('lost')">Lost</button>
+      <button class="res-btn" id="rb-void" onclick="setResultado('void')">Void</button>
+    </div>
+    <div class="lucro-display">
+      <div class="lucro-label">Lucro</div>
+      <div class="lucro-value lucro-zero" id="lucro-display">R$ 0,00</div>
+    </div>
+    <input type="hidden" id="f-lucro">
+    <input type="hidden" id="f-resultado" value="won">
+    <button class="btn-save" id="btn-add" onclick="addToSheet()">Salvar na planilha</button>
+    <div id="add-status-wrap" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="history-card" id="history-card" style="display:none">
+    <div class="form-section" style="margin-bottom:14px;">Sessão atual</div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwwDnbCgVIKPmAgTG5dv3VGef5oUnMOzotSaBGiLqFqeTxV0x5nm1KBHTOTZSgpkBfSxg/exec';
+let selectedMonth='JANEIRO';
+let currentImageBase64=null;
+let currentMimeType='image/jpeg';
+let sessionHistory=[];
+let currentResultado='won';
+
+function selectMonth(btn,month){
+  document.querySelectorAll('.month-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');selectedMonth=month;
+}
+
+const dropZone=document.getElementById('drop-zone');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('drag-over');});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('drag-over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+function handleFile(file){
+  if(!file)return;
+  currentMimeType=file.type||'image/jpeg';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    currentImageBase64=e.target.result.split(',')[1];
+    document.getElementById('preview').src=e.target.result;
+    document.getElementById('preview').style.display='block';
+    extractData();
+  };
+  reader.readAsDataURL(file);
+}
+
+function showStatus(msg,type){
+  const wrap=document.getElementById('status-wrap');
+  wrap.style.display='block';
+  const spin=type==='loading'?'<div class="spinner"></div>':'';
+  wrap.innerHTML=`<div class="status-bar ${type}">${spin}${msg}</div>`;
+}
+
+function showAddStatus(msg,type){
+  document.getElementById('add-status-wrap').innerHTML=`<div class="status-bar ${type}">${msg}</div>`;
+}
+
+function setResultado(val){
+  currentResultado=val;
+  document.getElementById('f-resultado').value=val;
+  document.getElementById('rb-won').className='res-btn'+(val==='won'?' won':'');
+  document.getElementById('rb-lost').className='res-btn'+(val==='lost'?' lost':'');
+  document.getElementById('rb-void').className='res-btn'+(val==='void'?' void-on':'');
+  calcLucro();
+}
+
+function calcLucro(){
+  const val=parseFloat(document.getElementById('f-valor').value)||0;
+  const odds=parseFloat(document.getElementById('f-odds').value)||0;
+  let lucro=0;
+  if(currentResultado==='won') lucro=parseFloat(((val*odds)-val).toFixed(2));
+  else if(currentResultado==='lost') lucro=-val;
+  document.getElementById('f-lucro').value=lucro;
+  const el=document.getElementById('lucro-display');
+  const abs=Math.abs(lucro).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  el.textContent=(lucro<0?'- ':'')+'R$ '+abs;
+  el.className='lucro-value '+(lucro>0?'lucro-pos':lucro<0?'lucro-neg':'lucro-zero');
+}
+
+async function extractData(){
+  showStatus('Analisando print com IA...','loading');
+  document.getElementById('form-card').style.display='none';
+  try{
+    const res=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'extract',imageBase64:currentImageBase64,mimeType:currentMimeType})});
+    const json=await res.json();
+    if(!json.success) throw new Error(json.error||'Erro ao extrair');
+    const p=json.data;
+    document.getElementById('f-data').value=p.data||'';
+    document.getElementById('f-esporte').value=p.esporte||'Futebol';
+    document.getElementById('f-partida').value=p.partida||'';
+    document.getElementById('f-tip').value=p.tip||'';
+    document.getElementById('f-casa').value=p.casa||'';
+    document.getElementById('f-valor').value=p.valor||'';
+    document.getElementById('f-odds').value=p.odds||'';
+    setResultado(p.resultado||'lost');
+    showStatus('Dados extraídos com sucesso','ok');
+    document.getElementById('form-card').style.display='block';
+  }catch(e){
+    showStatus('Erro: '+e.message,'err');
+  }
+}
+
+async function addToSheet(){
+  const btn=document.getElementById('btn-add');
+  btn.disabled=true;btn.textContent='Salvando...';
+  const payload={
+    action:'save',aba:selectedMonth,
+    data:document.getElementById('f-data').value,
+    esporte:document.getElementById('f-esporte').value,
+    partida:document.getElementById('f-partida').value,
+    tip:document.getElementById('f-tip').value,
+    categoria:document.getElementById('f-cat').value,
+    tipster:document.getElementById('f-tipster').value,
+    casa:document.getElementById('f-casa').value,
+    conta:document.getElementById('f-conta').value,
+    valor:parseFloat(document.getElementById('f-valor').value)||0,
+    odds:parseFloat(document.getElementById('f-odds').value)||0,
+    resultado:currentResultado,
+    lucro:parseFloat(document.getElementById('f-lucro').value)||0
+  };
+  try{
+    const res=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(payload)});
+    const json=await res.json();
+    if(!json.success) throw new Error(json.error||'Erro desconhecido');
+    showAddStatus('Salvo em '+selectedMonth+'!','ok');
+    sessionHistory.unshift(payload);
+    renderHistory();
+    setTimeout(()=>{
+      document.getElementById('form-card').style.display='none';
+      document.getElementById('preview').style.display='none';
+      document.getElementById('status-wrap').style.display='none';
+      currentImageBase64=null;
+    },1200);
+  }catch(e){
+    showAddStatus('Erro: '+e.message,'err');
+  }
+  btn.disabled=false;btn.textContent='Salvar na planilha';
+}
+
+function renderHistory(){
+  document.getElementById('history-card').style.display='block';
+  document.getElementById('history-list').innerHTML=sessionHistory.map(h=>{
+    const cls=h.resultado==='won'?'h-won':h.resultado==='lost'?'h-lost':'h-void';
+    const label=h.resultado==='won'?'Won':h.resultado==='lost'?'Lost':'Void';
+    const lucro=parseFloat(h.lucro);
+    const fmt=(lucro>=0?'+R$':'-R$')+Math.abs(lucro).toLocaleString('pt-BR',{minimumFractionDigits:2});
+    const color=lucro>0?'var(--green)':lucro<0?'var(--red)':'var(--text3)';
+    return `<div class="history-item"><span class="h-badge ${cls}">${label}</span><span class="h-partida">${h.partida}</span><span class="h-lucro" style="color:${color}">${fmt}</span></div>`;
+  }).join('');
+}
+
+setResultado('won');
+</script>
+</body>
+</html>
